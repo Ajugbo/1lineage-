@@ -1,0 +1,33 @@
+{
+  "name": "@1lineage/mobile",
+  "version": "0.1.0",
+  "private": true,
+  "main": "expo-router/entry",
+  "scripts": {
+    "dev": "node --env-file=../../.env ./node_modules/expo/bin/cli start",
+    "web": "node --env-file=../../.env ./node_modules/expo/bin/cli start --web",
+    "android": "node --env-file=../../.env ./node_modules/expo/bin/cli run:android",
+    "ios": "node --env-file=../../.env ./node_modules/expo/bin/cli run:ios",
+    "lint": "eslint app src",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@1lineage/shared": "workspace:*",
+    "@react-native-google-signin/google-signin": "17.0.0",
+    "expo": "58.1.5",
+    "expo-constants": "58.0.16",
+    "expo-linking": "58.0.18",
+    "expo-router": "58.1.2",
+    "expo-secure-store": "58.0.4",
+    "expo-status-bar": "~58.0.6",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-web": "~0.21.4"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.13",
+    "vitest": "^5.1.2"
+  }
+}

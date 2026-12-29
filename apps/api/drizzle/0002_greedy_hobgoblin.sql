@@ -1,0 +1,2 @@
+DROP INDEX "persons_claimed_user_uq";--> statement-breakpoint
+CREATE UNIQUE INDEX "persons_family_claimed_user_uq" ON "persons" USING btree ("family_id","claimed_by_user_id") WHERE "persons"."claimed_by_user_id" is not null;

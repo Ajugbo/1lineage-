@@ -1,0 +1,54 @@
+name: Android build
+
+on:
+  workflow_dispatch:
+    inputs:
+      format:
+        description: Build an APK for testing or an AAB for release
+        type: choice
+        options:
+          - apk
+          - aab
+        default: apk
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      EAS_PROJECT_ID: ${{ vars.EAS_PROJECT_ID }}
+      EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL }}
+      EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: ${{ vars.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID }}
+      EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID: ${{ vars.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID }}
+      GOOGLE_IOS_URL_SCHEME: ${{ vars.GOOGLE_IOS_URL_SCHEME }}
+      BUILD_PROFILE: ${{ inputs.format == 'apk' && 'preview' || 'production' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.31.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build with EAS
+        working-directory: apps/mobile
+        run: |
+          BUILD_JSON="$(pnpm dlx eas-cli@28.5.0 build --platform android --profile "$BUILD_PROFILE" --json --wait)"
+          BUILD_ID="$(printf '%s' "$BUILD_JSON" | jq -er 'if type == "array" then .[0].id else .id end')"
+          test -n "$BUILD_ID"
+          echo "EAS_BUILD_ID=$BUILD_ID" >> "$GITHUB_ENV"
+      - name: Download Android artifact
+        working-directory: apps/mobile
+        run: pnpm dlx eas-cli@28.5.0 build:download --build-id "$EAS_BUILD_ID" --non-interactive
+      - uses: actions/upload-artifact@v4
+        with:
+          name: 1lineage-android-${{ inputs.format }}
+          path: apps/mobile/*.${{ inputs.format }}
+          if-no-files-found: error
+          retention-days: 14
