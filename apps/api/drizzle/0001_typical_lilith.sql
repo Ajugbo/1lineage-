@@ -1,0 +1,3 @@
+CREATE UNIQUE INDEX "parent_links_known_edge_uq" ON "parent_links" USING btree ("family_id","parent_person_id","child_person_id","type") WHERE "parent_links"."parent_person_id" is not null;--> statement-breakpoint
+CREATE UNIQUE INDEX "partnerships_pair_uq" ON "partnerships" USING btree ("family_id","person_a_id","person_b_id");--> statement-breakpoint
+CREATE UNIQUE INDEX "person_names_one_primary_uq" ON "person_names" USING btree ("person_id") WHERE "person_names"."is_primary";
