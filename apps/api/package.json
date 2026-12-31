@@ -9,6 +9,7 @@
     "lint": "eslint src scripts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "vercel-build": "pnpm --filter @1lineage/shared build",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "node --env-file=../../.env --import tsx scripts/seed.ts"
